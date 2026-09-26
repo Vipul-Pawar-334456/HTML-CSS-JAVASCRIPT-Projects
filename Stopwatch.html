@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Nova Stopwatch</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #05070d;
+      --card: rgba(17, 22, 35, 0.88);
+      --card-light: rgba(255, 255, 255, 0.06);
+      --text: #f8fafc;
+      --muted: #7c879d;
+
+      --purple: #8b5cf6;
+      --blue: #6366f1;
+      --pink: #ec4899;
+      --green: #34d399;
+
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
+    body {
+      min-height: 100vh;
+
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      padding: 20px;
+
+      font-family:
+        Inter,
+        Arial,
+        sans-serif;
+
+      color: var(--text);
+
+      background:
+        radial-gradient(
+          circle at 15% 20%,
+          rgba(139, 92, 246, 0.25),
+          transparent 30%
+        ),
+        radial-gradient(
+          circle at 85% 80%,
+          rgba(59, 130, 246, 0.20),
+          transparent 30%
+        ),
+        radial-gradient(
+          circle at 70% 10%,
+          rgba(236, 72, 153, 0.10),
+          transparent 25%
+        ),
+        var(--bg);
+    }
+
+    /* Main Card */
+
+    .stopwatch {
+      position: relative;
+
+      width: 100%;
+      max-width: 500px;
+
+      padding: 25px;
+
+      border-radius: 30px;
+
+      background: var(--card);
+
+      border: 1px solid var(--border);
+
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+
+      box-shadow:
+        0 30px 80px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+      overflow: hidden;
+    }
+
+    /* Background Glow */
+
+    .stopwatch::before {
+      content: "";
+
+      position: absolute;
+
+      width: 220px;
+      height: 220px;
+
+      top: -120px;
+      right: -80px;
+
+      border-radius: 50%;
+
+      background: rgba(139, 92, 246, 0.18);
+
+      filter: blur(50px);
+
+      pointer-events: none;
+    }
+
+    .stopwatch::after {
+      content: "";
+
+      position: absolute;
+
+      width: 180px;
+      height: 180px;
+
+      bottom: -100px;
+      left: -80px;
+
+      border-radius: 50%;
+
+      background: rgba(59, 130, 246, 0.12);
+
+      filter: blur(50px);
+
+      pointer-events: none;
+    }
+
+    /* Header */
+
+    .header {
+      position: relative;
+
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      margin-bottom: 25px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+
+      gap: 12px;
+    }
+
+    .logo {
+      width: 45px;
+      height: 45px;
+
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      border-radius: 14px;
+
+      background:
+        linear-gradient(
+          135deg,
+          var(--purple),
+          var(--blue)
+        );
+
+      font-size: 22px;
+
+      box-shadow:
+        0 10px 25px rgba(99, 102, 241, 0.30);
+    }
+
+    .brand h2 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .brand span {
+      display: block;
+
+      margin-top: 3px;
+
+      font-size: 9px;
+
+      color: var(--muted);
+
+      letter-spacing: 2px;
+    }
+
+    /* Status */
+
+    .status {
+      display: flex;
+      align-items: center;
+
+      gap: 7px;
+
+      color: var(--muted);
+
+      font-size: 10px;
+
+      text-transform: uppercase;
+
+      letter-spacing: 1px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+
+      border-radius: 50%;
+
+      background: #475569;
+    }
+
+    .stopwatch.running .status-dot {
+      background: var(--green);
+
+      box-shadow:
+        0 0 10px var(--green);
+    }
+
+    /* Display */
+
+    .display {
+      position: relative;
+
+      text-align: center;
+
+      padding: 42px 15px 35px;
+
+      margin-bottom: 20px;
+
+      border-radius: 25px;
+
+      background: rgba(255, 255, 255, 0.025);
+
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .time {
+      font-size: clamp(42px, 11vw, 70px);
+
+      font-weight: 600;
+
+      letter-spacing: -3px;
+
+      font-variant-numeric: tabular-nums;
+
+      white-space: nowrap;
+
+      color: white;
+
+      text-shadow:
+        0 0 30px rgba(139, 92, 246, 0.12);
+    }
+
+    .time-label {
+      margin-top: 15px;
+
+      color: var(--muted);
+
+      font-size: 9px;
+
+      letter-spacing: 2px;
+
+      text-transform: uppercase;
+    }
+
+    /* Controls */
+
+    .controls {
+      display: grid;
+
+      grid-template-columns:
+        1fr 1.4fr 1fr;
+
+      gap: 10px;
+
+      margin-bottom: 25px;
+    }
+
+    button {
+      min-height: 52px;
+
+      border: none;
+      outline: none;
+
+      border-radius: 16px;
+
+      color: white;
+
+      background: rgba(255, 255, 255, 0.055);
+
+      border: 1px solid rgba(255, 255, 255, 0.07);
+
+      font-size: 14px;
+
+      font-weight: 600;
+
+      cursor: pointer;
+
+      transition:
+        transform 0.15s ease,
+        background 0.2s ease,
+        box-shadow 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+
+      background: rgba(255, 255, 255, 0.10);
+    }
+
+    button:active {
+      transform: scale(0.94);
+    }
+
+    .start {
+      background:
+        linear-gradient(
+          135deg,
+          var(--purple),
+          var(--blue)
+        );
+
+      box-shadow:
+        0 10px 28px rgba(99, 102, 241, 0.28);
+    }
+
+    .start:hover {
+      background:
+        linear-gradient(
+          135deg,
+          #9d6cff,
+          #7376ff
+        );
+
+      box-shadow:
+        0 13px 32px rgba(99, 102, 241, 0.38);
+    }
+
+    /* Laps */
+
+    .laps-header {
+      display: flex;
+
+      justify-content: space-between;
+      align-items: center;
+
+      margin-bottom: 10px;
+    }
+
+    .laps-header h3 {
+      font-size: 13px;
+    }
+
+    .lap-count {
+      color: var(--muted);
+
+      font-size: 11px;
+    }
+
+    .laps {
+      max-height: 220px;
+
+      overflow-y: auto;
+
+      border-radius: 18px;
+
+      background: rgba(255, 255, 255, 0.025);
+
+      border: 1px solid rgba(255, 255, 255, 0.055);
+    }
+
+    .empty {
+      padding: 25px;
+
+      text-align: center;
+
+      color: var(--muted);
+
+      font-size: 12px;
+    }
+
+    .lap {
+      display: grid;
+
+      grid-template-columns: 1fr 1fr;
+
+      padding: 13px 15px;
+
+      border-bottom:
+        1px solid rgba(255, 255, 255, 0.055);
+
+      font-size: 12px;
+
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lap:last-child {
+      border-bottom: none;
+    }
+
+    .lap-number {
+      color: var(--muted);
+    }
+
+    .lap-time {
+      text-align: right;
+
+      font-weight: 600;
+
+      color: #e2e8f0;
+    }
+
+    /* Keyboard */
+
+    .keyboard {
+      margin-top: 18px;
+
+      text-align: center;
+
+      color: #515b70;
+
+      font-size: 10px;
+
+      letter-spacing: 0.5px;
+    }
+
+    /* Mobile */
+
+    @media (max-width: 500px) {
+
+      body {
+        padding: 12px;
+      }
+
+      .stopwatch {
+        padding: 18px;
+
+        border-radius: 25px;
+      }
+
+      .display {
+        padding: 32px 8px 27px;
+      }
+
+      .controls {
+        gap: 8px;
+      }
+
+      button {
+        min-height: 49px;
+      }
+    }
+
+    @media (max-width: 350px) {
+
+      .brand h2 {
+        font-size: 15px;
+      }
+
+      .status {
+        display: none;
+      }
+
+      .time {
+        font-size: 36px;
+      }
+    }
+  </style>
+</head>
+
+
+<body>
+
+  <div class="stopwatch" id="stopwatch">
+
+    <!-- Header -->
+
+    <div class="header">
+
+      <div class="brand">
+
+        <div class="logo">
+          ⏱
+        </div>
+
+        <div>
+          <h2>Nova Stopwatch</h2>
+
+          <span>
+            PRECISION TIMER
+          </span>
+        </div>
+
+      </div>
+
+
+      <div class="status">
+
+        <div class="status-dot"></div>
+
+        <span id="status">
+          Ready
+        </span>
+
+      </div>
+
+    </div>
+
+
+    <!-- Display -->
+
+    <div class="display">
+
+      <div
+        class="time"
+        id="time"
+      >
+        00:00:00.00
+      </div>
+
+      <div class="time-label">
+        Hours • Minutes • Seconds • Centiseconds
+      </div>
+
+    </div>
+
+
+    <!-- Controls -->
+
+    <div class="controls">
+
+      <button
+        id="resetBtn"
+        type="button"
+      >
+        Reset
+      </button>
+
+
+      <button
+        id="startBtn"
+        class="start"
+        type="button"
+      >
+        Start
+      </button>
+
+
+      <button
+        id="lapBtn"
+        type="button"
+      >
+        Lap
+      </button>
+
+    </div>
+
+
+    <!-- Laps -->
+
+    <div class="laps-header">
+
+      <h3>
+        Lap Times
+      </h3>
+
+      <span
+        class="lap-count"
+        id="lapCount"
+      >
+        0 laps
+      </span>
+
+    </div>
+
+
+    <div
+      class="laps"
+      id="laps"
+    >
+
+      <div class="empty">
+        Start the stopwatch and press Lap
+        to record your time.
+      </div>
+
+    </div>
+
+
+    <!-- Keyboard hint -->
+
+    <div class="keyboard">
+      SPACE = Start / Pause
+      &nbsp; • &nbsp;
+      L = Lap
+      &nbsp; • &nbsp;
+      R = Reset
+    </div>
+
+  </div>
+
+
+  <script>
+
+    /* ================================
+       Elements
+    ================================= */
+
+    const stopwatch =
+      document.getElementById("stopwatch");
+
+    const timeDisplay =
+      document.getElementById("time");
+
+    const startBtn =
+      document.getElementById("startBtn");
+
+    const resetBtn =
+      document.getElementById("resetBtn");
+
+    const lapBtn =
+      document.getElementById("lapBtn");
+
+    const statusText =
+      document.getElementById("status");
+
+    const lapsContainer =
+      document.getElementById("laps");
+
+    const lapCount =
+      document.getElementById("lapCount");
+
+
+    /* ================================
+       Stopwatch Variables
+    ================================= */
+
+    let running = false;
+
+    let startTime = 0;
+
+    let elapsedTime = 0;
+
+    let animationFrame;
+
+    let laps = [];
+
+
+    /* ================================
+       Format Time
+    ================================= */
+
+    function formatTime(milliseconds) {
+
+      milliseconds =
+        Math.max(0, Math.floor(milliseconds));
+
+
+      const hours =
+        Math.floor(
+          milliseconds / 3600000
+        );
+
+
+      const minutes =
+        Math.floor(
+          (milliseconds % 3600000) / 60000
+        );
+
+
+      const seconds =
+        Math.floor(
+          (milliseconds % 60000) / 1000
+        );
+
+
+      const centiseconds =
+        Math.floor(
+          (milliseconds % 1000) / 10
+        );
+
+
+      return (
+        String(hours).padStart(2, "0") +
+        ":" +
+        String(minutes).padStart(2, "0") +
+        ":" +
+        String(seconds).padStart(2, "0") +
+        "." +
+        String(centiseconds).padStart(2, "0")
+      );
+
+    }
+
+
+    /* ================================
+       Get Current Time
+    ================================= */
+
+    function getElapsedTime() {
+
+      if (!running) {
+
+        return elapsedTime;
+
+      }
+
+      return (
+        elapsedTime +
+        (performance.now() - startTime)
+      );
+
+    }
+
+
+    /* ================================
+       Update Display
+    ================================= */
+
+    function updateDisplay() {
+
+      timeDisplay.textContent =
+        formatTime(
+          getElapsedTime()
+        );
+
+    }
+
+
+    /* ================================
+       Animation Loop
+    ================================= */
+
+    function updateLoop() {
+
+      if (!running) {
+        return;
+      }
+
+      updateDisplay();
+
+      animationFrame =
+        requestAnimationFrame(
+          updateLoop
+        );
+
+    }
+
+
+    /* ================================
+       Start / Pause
+    ================================= */
+
+    function toggleStart() {
+
+      if (running) {
+
+        /* Pause */
+
+        elapsedTime =
+          getElapsedTime();
+
+        running = false;
+
+        cancelAnimationFrame(
+          animationFrame
+        );
+
+        stopwatch.classList.remove(
+          "running"
+        );
+
+        statusText.textContent =
+          "Paused";
+
+        startBtn.textContent =
+          "Resume";
+
+        updateDisplay();
+
+      } else {
+
+        /* Start */
+
+        startTime =
+          performance.now();
+
+        running = true;
+
+        stopwatch.classList.add(
+          "running"
+        );
+
+        statusText.textContent =
+          "Running";
+
+        startBtn.textContent =
+          "Pause";
+
+        animationFrame =
+          requestAnimationFrame(
+            updateLoop
+          );
+
+      }
+
+    }
+
+
+    /* ================================
+       Reset
+    ================================= */
+
+    function resetStopwatch() {
+
+      running = false;
+
+      elapsedTime = 0;
+
+      startTime = 0;
+
+      laps = [];
+
+      cancelAnimationFrame(
+        animationFrame
+      );
+
+      stopwatch.classList.remove(
+        "running"
+      );
+
+      statusText.textContent =
+        "Ready";
+
+      startBtn.textContent =
+        "Start";
+
+      updateDisplay();
+
+      renderLaps();
+
+    }
+
+
+    /* ================================
+       Add Lap
+    ================================= */
+
+    function addLap() {
+
+      if (
+        !running &&
+        elapsedTime === 0
+      ) {
+        return;
+      }
+
+
+      const totalTime =
+        getElapsedTime();
+
+
+      const previousLap =
+        laps.length > 0
+          ? laps[laps.length - 1].total
+          : 0;
+
+
+      const lapTime =
+        totalTime - previousLap;
+
+
+      laps.push({
+        total: totalTime,
+        lap: lapTime
+      });
+
+
+      renderLaps();
+
+    }
+
+
+    /* ================================
+       Render Laps
+    ================================= */
+
+    function renderLaps() {
+
+      lapCount.textContent =
+        `${laps.length} ${
+          laps.length === 1
+            ? "lap"
+            : "laps"
+        }`;
+
+
+      if (laps.length === 0) {
+
+        lapsContainer.innerHTML = `
+          <div class="empty">
+            Start the stopwatch and press Lap
+            to record your time.
+          </div>
+        `;
+
+        return;
+
+      }
+
+
+      lapsContainer.innerHTML =
+        laps
+          .slice()
+          .reverse()
+          .map((item, index) => {
+
+            const lapNumber =
+              laps.length - index;
+
+
+            return `
+              <div class="lap">
+
+                <span class="lap-number">
+                  Lap ${lapNumber}
+                </span>
+
+                <span class="lap-time">
+                  ${formatTime(item.lap)}
+                  &nbsp; • &nbsp;
+                  ${formatTime(item.total)}
+                </span>
+
+              </div>
+            `;
+
+          })
+          .join("");
+
+    }
+
+
+    /* ================================
+       Button Events
+    ================================= */
+
+    startBtn.addEventListener(
+      "click",
+      toggleStart
+    );
+
+
+    resetBtn.addEventListener(
+      "click",
+      resetStopwatch
+    );
+
+
+    lapBtn.addEventListener(
+      "click",
+      addLap
+    );
+
+
+    /* ================================
+       Keyboard Controls
+    ================================= */
+
+    document.addEventListener(
+      "keydown",
+      function(event) {
+
+        /*
+          Don't trigger shortcuts
+          while typing in an input.
+        */
+
+        const tag =
+          event.target.tagName.toLowerCase();
+
+
+        if (
+          tag === "input" ||
+          tag === "textarea" ||
+          tag === "select"
+        ) {
+          return;
+        }
+
+
+        /* Space */
+
+        if (event.code === "Space") {
+
+          event.preventDefault();
+
+          toggleStart();
+
+        }
+
+
+        /* L = Lap */
+
+        if (
+          event.key.toLowerCase() === "l"
+        ) {
+
+          addLap();
+
+        }
+
+
+        /* R = Reset */
+
+        if (
+          event.key.toLowerCase() === "r"
+        ) {
+
+          resetStopwatch();
+
+        }
+
+      }
+    );
+
+
+    /* ================================
+       Initial State
+    ================================= */
+
+    updateDisplay();
+
+    renderLaps();
+
+  </script>
+
+</body>
+</html>

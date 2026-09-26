@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modern Analog Clock</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background:
+        radial-gradient(circle at center, #20263b 0%, #0b0e58 45%, #75020b 100%);
+      font-family: Arial, sans-serif;
+    }
+
+    .clock {
+      width: 360px;
+      height: 360px;
+      position: relative;
+      border-radius: 50%;
+
+      background:
+        radial-gradient(circle, #151a2a 0%, #204552 70%);
+
+      border: 10px solid #1f2127;
+
+      box-shadow:
+        0 0 0 4px #080a11,
+        0 25px 70px rgba(0, 0, 0, .7),
+        inset 0 0 40px rgba(0, 0, 0, .7),
+        0 0 40px rgba(99, 102, 241, .12);
+    }
+
+    /* Clock numbers */
+    .number {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      left: 0;
+      top: 0;
+
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+
+      padding-top: 22px;
+
+      color: #f8fafc;
+      font-size: 25px;
+      font-weight: 600;
+    }
+
+    .number span {
+      display: block;
+    }
+
+    .n12 {
+      transform: rotate(0deg);
+    }
+
+    .n3 {
+      transform: rotate(90deg);
+    }
+
+    .n6 {
+      transform: rotate(180deg);
+    }
+
+    .n9 {
+      transform: rotate(270deg);
+    }
+
+    .n3 span,
+    .n6 span,
+    .n9 span {
+      transform: rotate(-90deg);
+    }
+
+    .n6 span {
+      transform: rotate(180deg);
+    }
+
+    .n9 span {
+      transform: rotate(90deg);
+    }
+
+    /* Hour markers */
+    .marker {
+      position: absolute;
+      inset: 18px;
+      border-radius: 50%;
+    }
+
+    .marker::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+
+      width: 4px;
+      height: 15px;
+
+      transform: translateX(-50%);
+      border-radius: 10px;
+
+      background: #6366f1;
+      box-shadow: 0 0 10px rgba(99,102,241,.7);
+    }
+
+    .marker:nth-child(2) {
+      transform: rotate(30deg);
+    }
+
+    .marker:nth-child(3) {
+      transform: rotate(60deg);
+    }
+
+    .marker:nth-child(4) {
+      transform: rotate(90deg);
+    }
+
+    .marker:nth-child(5) {
+      transform: rotate(120deg);
+    }
+
+    .marker:nth-child(6) {
+      transform: rotate(150deg);
+    }
+
+    .marker:nth-child(7) {
+      transform: rotate(180deg);
+    }
+
+    .marker:nth-child(8) {
+      transform: rotate(210deg);
+    }
+
+    .marker:nth-child(9) {
+      transform: rotate(240deg);
+    }
+
+    .marker:nth-child(10) {
+      transform: rotate(270deg);
+    }
+
+    .marker:nth-child(11) {
+      transform: rotate(300deg);
+    }
+
+    .marker:nth-child(12) {
+      transform: rotate(330deg);
+    }
+
+    /* Hands */
+    .hand {
+      position: absolute;
+      left: 50%;
+      bottom: 50%;
+
+      transform-origin: bottom center;
+      transform: translateX(-50%) rotate(0deg);
+
+      border-radius: 10px 9px 3px 3px;
+    }
+
+    .hour {
+      width: 9px;
+      height: 92px;
+      background: #f8fafc;
+      box-shadow: 0 0 12px rgba(255,255,255,.25);
+      z-index: 5;
+    }
+
+    .minute {
+      width: 6px;
+      height: 115px;
+      background: #a5b4fc;
+      box-shadow: 0 0 15px rgba(129,140,248,.4);
+      z-index: 6;
+    }
+
+    .second {
+      width: 4px;
+      height: 138px;
+      background: #ec4899;
+      box-shadow: 0 0 12px rgba(236,72,153,.7);
+      z-index: 7;
+    }
+
+    /* Center */
+    .center {
+      position: absolute;
+      width: 19px;
+      height: 19px;
+
+      top: 50%;
+      left: 50%;
+
+      transform: translate(-50%, -50%);
+
+      border-radius: 50%;
+      background: #511161;
+
+      border: 4px solid #6ac33a;
+
+      box-shadow:
+        0 0 15px rgba(236,72,153,.7);
+
+      z-index: 9;
+    }
+
+    /* Inner ring */
+    .inner-ring {
+      position: absolute;
+      inset: 42px;
+
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.04);
+
+      pointer-events: none;
+    }
+
+    /* Digital time */
+    .digital {
+      position: absolute;
+      left: 50%;
+      bottom: 80px;
+
+      transform: translateX(-50%);
+
+      color: #71798c;
+      font-size: 11px;
+      letter-spacing: 2px;
+      font-weight: 500;
+    }
+
+    /* Responsive */
+    @media (max-width: 420px) {
+      .clock {
+        width: 300px;
+        height: 300px;
+      }
+
+      .hour {
+        height: 68px;
+      }
+
+      .minute {
+        height: 95px;
+      }
+
+      .second {
+        height: 110px;
+      }
+
+      .number {
+        font-size: 21px;
+        padding-top: 18px;
+      }
+
+      .digital {
+        bottom: 48px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="clock">
+
+    <!-- Markers -->
+    <div class="marker"></div>
+    <div class="marker"></div>
+    <div class="marker"></div>
+    <div class="marker"></div>
+    <div class="marker"></div>
+    <div class="marker"></div>
+    <div class="marker"></div>
+    <div class="marker"></div>
+    <div class="marker"></div>
+    <div class="marker"></div>
+    <div class="marker"></div>
+    <div class="marker"></div>
+
+    <!-- Numbers -->
+    <div class="number n12"><span>12</span></div>
+    <div class="number n3"><span>3</span></div>
+    <div class="number n6"><span>6</span></div>
+    <div class="number n9"><span>9</span></div>
+  
+
+    <!-- Inner ring -->
+    <div class="inner-ring"></div>
+
+    <!-- Hands -->
+    <div class="hand hour" id="hour"></div>
+    <div class="hand minute" id="minute"></div>
+    <div class="hand second" id="second"></div>
+
+    <!-- Center -->
+    <div class="center"></div>
+
+    <!-- Digital time -->
+    <div class="digital" id="digital">00 : 00 : 00</div>
+
+  </div>
+
+
+  <script>
+    const hourHand = document.getElementById("hour");
+const minuteHand = document.getElementById("minute");
+const secondHand = document.getElementById("second");
+const digital = document.getElementById("digital");
+
+function updateClock() {
+
+  const now = new Date();
+
+  const hours = now.getHours();
+  const minutes = now.getMinutes();
+  const seconds = now.getSeconds();
+
+  /*
+    SECOND HAND
+    Har second ek baar position change karega.
+    Isliye milliseconds use nahi kiye.
+  */
+  const secondDegree = (seconds / 60) * 360;
+
+  /*
+    MINUTE HAND
+    Minute ke according move karega.
+  */
+  const minuteDegree =
+    ((minutes + seconds / 60) / 60) * 360;
+
+  /*
+    HOUR HAND
+    Hour + minute ke according move karega.
+  */
+  const hourDegree =
+    (((hours % 12) + minutes / 60) / 12) * 360;
+
+
+  /*
+    Second hand:
+    Ye ek-ek second par jump karega.
+  */
+  secondHand.style.transform =
+    `translateX(-50%) rotate(${secondDegree}deg)`;
+
+
+  /*
+    Minute aur hour hands smooth rahenge.
+  */
+  minuteHand.style.transform =
+    `translateX(-50%) rotate(${minuteDegree}deg)`;
+
+  hourHand.style.transform =
+    `translateX(-50%) rotate(${hourDegree}deg)`;
+
+
+  /* Digital time */
+  const h = String(hours).padStart(2, "0");
+  const m = String(minutes).padStart(2, "0");
+  const s = String(seconds).padStart(2, "0");
+
+  digital.textContent = `${h} : ${m} : ${s}`;
+}
+
+
+/*
+  Har 1 second mein clock update hogi.
+  Isse second hand:
+  1... 2... 3... 4...
+  karke tick-tick chalega.
+*/
+updateClock();
+setInterval(updateClock, 1000);
+
+  </script>
+
+</body>
+</html>
